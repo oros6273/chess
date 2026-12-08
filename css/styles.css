@@ -1,0 +1,66 @@
+html{
+  height:100%;
+}
+
+body{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  flex-direction:column;
+  gap:5px;
+  min-height:100%;
+  border:2px solid black;
+}
+
+.top{
+  display:flex;
+  .left-board-cords{
+    display:flex;
+    flex-direction:column;
+    button{
+      height:90px;
+      width:90px;
+      border:0px;
+      font-size:25px;
+      background:white;
+    }
+  }
+}
+
+.chess-board{
+  display:flex;
+  flex-flow:row wrap;
+  height:720px;
+  width:720px;
+  border:2px solid black;
+  button{
+    height:90px;
+    width:90px;
+  }
+}
+
+.bottom-board-cords{
+  display:flex;
+  button{
+    height:90px;
+    width:90px;
+    border:0px;
+    font-size:25px;
+    background:white;
+  }
+}
+
+.menu-buttons{
+  button{
+    height:25px;
+    width:75px;
+    border-radius:50px;
+    background:white;
+  }
+  .start-button:hover{
+    border:3px solid green;
+  }
+  .reset-button:hover{
+    border:3px solid red;
+  }
+}
