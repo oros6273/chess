@@ -31,6 +31,9 @@ class gameFunctionaility{
       if(!that.positionLocked & this.hasChildNodes()){
         const unitType = this.firstChild.src.split("-")[1];
         const player = this.firstChild.src.split("-")[2].split(".")[0];
+        if(((playerBlack.getTurn() < playerWhite.getTurn()) & player === "white")||((playerWhite.getTurn() < playerBlack.getTurn())& player==="black")){
+          return;
+        }
         switch(unitType){
           case "rook":
             break;
@@ -46,7 +49,15 @@ class gameFunctionaility{
             const moves = (position.getYAxis() === 1||position.getYAxis() === 6)?2:1;
             section.style.background="lightgoldenrodyellow";
             for(let i = 1; i <= moves; i++){
-              if(hasUnitinFront(player,gameBoard)){
+              let pawnLeftSide = gameBoard[(player==="black"?position.getYAxis()+1:position.getYAxis()-1)][player==="black"?position.getXAxis()+1:position.getXAxis()-1];
+              let pawnRightSide = gameBoard[(player==="black"?position.getYAxis()+1:position.getYAxis()-1)][player==="black"?position.getXAxis()-1:position.getXAxis()+1];
+              if(pawnLeftSide.getBoardSection().hasChildNodes() & !(player==="black"?playerBlack.chessPieceInPosition(pawnLeftSide.getXAxis(),pawnLeftSide.getYAxis()):playerWhite.chessPieceInPosition(pawnLeftSide.getXAxis(),pawnLeftSide.getYAxis()))){
+                pawnLeftSide.getBoardSection().style.background="lightgoldenrodyellow";
+              }
+              if(pawnRightSide.getBoardSection().hasChildNodes() & !(player==="black"?playerBlack.chessPieceInPosition(pawnRightSide.getXAxis(),pawnRightSide.getYAxis()):playerWhite.chessPieceInPosition(pawnRightSide.getXAxis(),pawnRightSide.getYAxis()))){
+                pawnRightSide.getBoardSection().style.background="lightgoldenrodyellow";
+              }
+              if(hasUnitinFront(player,gameBoard[(player==="black"?position.getYAxis()+i:position.getYAxis()-i)][position.getXAxis()])){
                 break;
               }
               if(player==="black"){
@@ -59,19 +70,20 @@ class gameFunctionaility{
             that.positionLocked=true;
         }
       }else if(that.positionLocked & section.style.getPropertyValue("background") === "lightgoldenrodyellow"){
-        if(this !== that.previousPosition){    
+        if(position.getXAxis() === that.previousPosition.getXAxis() & position.getYAxis() === that.previousPosition.getYAxis()){
           resetBackgroundColors();
-          setNewUnitPosition(that.previousPosition,position);
           that.positionLocked=false;
         }else{
+          player==="black"?playerBlack.incrementTurn():playerWhite.incrementTurn()
           resetBackgroundColors();
+          setNewUnitPosition(that.previousPosition,position);
           that.positionLocked=false;
         }
       }
     });
 
-    function hasUnitinFront(player,gameBoard){
-      return player==="black"?(gameBoard[position.getYAxis()+1][position.getXAxis()].getBoardSection().hasChildNodes()):(gameBoard[position.getYAxis()-1][position.getXAxis()].getBoardSection().hasChildNodes());
+    function hasUnitinFront(player,position){
+      return player==="black"?(gameBoard[position.getYAxis()][position.getXAxis()].getBoardSection().hasChildNodes()):(gameBoard[position.getYAxis()][position.getXAxis()].getBoardSection().hasChildNodes());
     }
 
     function resetBackgroundColors(){
@@ -90,16 +102,24 @@ class gameFunctionaility{
     }
 
     function setNewUnitPosition(previousPos,currentPos){
-      const section = currentPos.getBoardSection();
+      const currentSection = currentPos.getBoardSection();
       const previousSection = previousPos.getBoardSection();
-      previousSection.removeChild(previousPos.getBoardSection().firstChild);
       const blackChessPiece = playerBlack.getChessPieceByPosition(previousPos.getXAxis(),previousPos.getYAxis());
       const whiteChessPiece = playerWhite.getChessPieceByPosition(previousPos.getXAxis(),previousPos.getYAxis());
+      previousSection.removeChild(previousSection.firstChild);
       if(blackChessPiece !== null){
-        setUnitImage(playerBlack,blackChessPiece,section);
+        if(currentSection.hasChildNodes()){
+          playerWhite.removeChessPiece(whiteChessPiece);
+          currentSection.removeChild(currentSection.firstChild);
+        }
+        setUnitImage(playerBlack,blackChessPiece,currentSection);
         blackChessPiece.setPosition(currentPos);
       }else{
-        setUnitImage(playerWhite,whiteChessPiece,section);
+        if(currentSection.hasChildNodes()){
+          playerBlack.removeChessPiece(blackChessPiece);
+          currentSection.removeChild(currentSection.firstChild);
+        }
+        setUnitImage(playerWhite,whiteChessPiece,currentSection);
         whiteChessPiece.setPosition(currentPos);
       }
     }
@@ -146,6 +166,9 @@ class board{
   emptyBoard(){
     while(this.gameBoard.hasChildNodes()){
       this.gameBoard.removeChild(this.gameBoard.firstChild);
+      this.gameBoardPositions = [];
+      playerBlack.resetTurn();
+      playerWhite.resetTurn();
     }
   }
 
@@ -219,30 +242,62 @@ class position{
 class player{
   constructor(name){
     this.name = name;
-    this.chessPieces = [];
+    this.chessPieceArray = [];
+    this.turn = 0;
   }
 
   addChessPiece(chessPiece){
-    this.chessPieces.push(chessPiece);
+    this.chessPieceArray.push(chessPiece);
+  }
+
+  incrementTurn(){
+    this.turn++;
+  }
+
+  removeChessPiece(chessPiece){
+    this.chessPieceArray = this.chessPieceArray.filter(item => item !== chessPiece);
   }
 
   getChessPieceByPosition(x,y){
-    for(let i in this.chessPieces){
-      const chessPosition = this.chessPieces[i].getPosition();
+    for(let i in this.chessPieceArray){
+      const chessPosition = this.chessPieceArray[i].getPosition();
       if(chessPosition.getXAxis() === x & chessPosition.getYAxis() === y){
-        return this.chessPieces[i];
+        return this.chessPieceArray[i];
       }
     }
 
     return null;
   }
 
-  getChessPieces(){
-    return this.chessPieces;
+  chessPieceInPosition(x,y){
+    for(let i in this.chessPieceArray){
+      const chessPosition = this.chessPieceArray[i].getPosition();
+      if(chessPosition.getXAxis() === x & chessPosition.getYAxis() === y){
+        return true;
+      }
+    }
+
+    return false;
+  }
+
+  getChessPieceArray(){
+    return this.chessPieceArray;
   }
 
   getName(){
     return this.name;
+  }
+
+  getTurn(){
+    return this.turn;
+  }
+
+  setName(newName){
+    this.name = newName;
+  }
+
+  resetTurn(){
+    this.turn = 0;
   }
 }
 
