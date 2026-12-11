@@ -10,28 +10,27 @@ function deinitialize(){
 class gameFunctionaility{
   constructor(gameBoard){
     this.gameBoard = gameBoard;
+    this.positionLocked = false;
+    this.previousPosition = null;
   }
 
   addCondition(){
     const boardPositions = this.gameBoard.getGameBoardPositions();
     for(let y = 0; y < 8; y++){
       for(let x = 0; x < 8; x++){
-        if(boardPositions[y][x].getBoardSection().hasChildNodes()){
-          this.#functions(boardPositions[y][x]);
-        }
+        this.#functions(boardPositions[y][x]);
       }
     }
   }
 
   #functions(position){
+    let that = this;
     const section = position.getBoardSection();
-    const unitType = section.firstChild.src.split("-")[1];
-    const player = section.firstChild.src.split("-")[2].split(".")[0];
     const gameBoard = this.gameBoard.getGameBoardPositions();
-    let positionLocked = false;
-    let previousPosition = null;
     section.addEventListener("click", function movement(){
-      if(!positionLocked){
+      if(!that.positionLocked & this.hasChildNodes()){
+        const unitType = this.firstChild.src.split("-")[1];
+        const player = this.firstChild.src.split("-")[2].split(".")[0];
         switch(unitType){
           case "rook":
             break;
@@ -48,7 +47,7 @@ class gameFunctionaility{
             section.style.background="lightgoldenrodyellow";
             for(let i = 1; i <= moves; i++){
               if(hasUnitinFront(player,gameBoard)){
-                return;
+                break;
               }
               if(player==="black"){
                 gameBoard[position.getYAxis()+i][position.getXAxis()].getBoardSection().style.background="lightgoldenrodyellow";
@@ -56,36 +55,52 @@ class gameFunctionaility{
                 gameBoard[position.getYAxis()-i][position.getXAxis()].getBoardSection().style.background="lightgoldenrodyellow";
               }
             }
-            previousPosition=position;
-            positionLocked=true;
+            that.previousPosition=position;
+            that.positionLocked=true;
         }
-      }else if(positionLocked & section.style.getPropertyValue("background") === "lightgoldenrodyellow"){
-        console.log("locked");
-        positionLocked=false;
+      }else if(that.positionLocked & section.style.getPropertyValue("background") === "lightgoldenrodyellow"){
+        if(this !== that.previousPosition){    
+          resetBackgroundColors();
+          setNewUnitPosition(that.previousPosition,position);
+          that.positionLocked=false;
+        }else{
+          resetBackgroundColors();
+          that.positionLocked=false;
+        }
       }
     });
 
     function hasUnitinFront(player,gameBoard){
-      return player==="black"?(gameBoard[position.getYAxis()+1][position.getXAxis()].getBoardSection().hasChildNode):(gameBoard[position.getYAxis()-1][position.getXAxis()].getBoardSection().hasChildNode);
+      return player==="black"?(gameBoard[position.getYAxis()+1][position.getXAxis()].getBoardSection().hasChildNodes()):(gameBoard[position.getYAxis()-1][position.getXAxis()].getBoardSection().hasChildNodes());
     }
 
-    function resetBackgroundColors(previousPos,currentPos){
+    function resetBackgroundColors(){
       for(let y = 0; y < 8; y++){
         let oddRow = (y+1) % 2 !== 0;
         for(let x = 0; x < 8; x++){
           if((x+1) % 2 === 0 & oddRow === true){
-            gameBoard[y][x].style.background="grey";
+            gameBoard[y][x].getBoardSection().style.background="grey";
           }else if((x+1) % 2 !== 0 & oddRow === false){
-            gameBoard[y][x].style.background="grey";
+            gameBoard[y][x].getBoardSection().style.background="grey";
           }else{
-            gameBoard[y][x].style.background="white";
+            gameBoard[y][x].getBoardSection().style.background="white";
           }
         }
       }
-      previousPos.removeChild(previousPos.firstChild);
-      const currentChessPiece = playerBlack.
-      if(){
-        
+    }
+
+    function setNewUnitPosition(previousPos,currentPos){
+      const section = currentPos.getBoardSection();
+      const previousSection = previousPos.getBoardSection();
+      previousSection.removeChild(previousPos.getBoardSection().firstChild);
+      const blackChessPiece = playerBlack.getChessPieceByPosition(previousPos.getXAxis(),previousPos.getYAxis());
+      const whiteChessPiece = playerWhite.getChessPieceByPosition(previousPos.getXAxis(),previousPos.getYAxis());
+      if(blackChessPiece !== null){
+        setUnitImage(playerBlack,blackChessPiece,section);
+        blackChessPiece.setPosition(currentPos);
+      }else{
+        setUnitImage(playerWhite,whiteChessPiece,section);
+        whiteChessPiece.setPosition(currentPos);
       }
     }
     
