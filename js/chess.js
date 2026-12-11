@@ -5,6 +5,7 @@ function initialize(){
 
 function deinitialize(){
   gameBoard.emptyBoard();
+  functionaility.resetGameFunctionaility();
 }
 
 class gameFunctionaility{
@@ -12,6 +13,13 @@ class gameFunctionaility{
     this.gameBoard = gameBoard;
     this.positionLocked = false;
     this.previousPosition = null;
+    this.previousPlayer = null;
+  }
+
+  resetGameFunctionaility(){
+    this.positionLocked = false;
+    this.previousPosition = null;
+    this.previousPlayer = null;
   }
 
   addCondition(){
@@ -31,11 +39,30 @@ class gameFunctionaility{
       if(!that.positionLocked & this.hasChildNodes()){
         const unitType = this.firstChild.src.split("-")[1];
         const player = this.firstChild.src.split("-")[2].split(".")[0];
-        if(((playerBlack.getTurn() < playerWhite.getTurn()) & player === "white")||((playerWhite.getTurn() < playerBlack.getTurn())& player==="black")){
+        if(player === that.previousPlayer){
           return;
         }
         switch(unitType){
           case "rook":
+            main:
+            while(true){
+              for(let i = 1; i < 8; i++){
+                if(!(position.getYAxis()+i > 7) & gameBoard[position.getYAxis()+i][position.getXAxis()].getBoardSection().style.getPropertyValue("background") !== "lightgoldenrodyellow"){
+                  if(!gameBoard[position.getYAxis()+i][position.getXAxis()].getBoardSection().hasChildNodes()){
+                    gameBoard[position.getYAxis()+i][position.getXAxis()].getBoardSection().style.background="lightgoldenrodyellow";
+                    continue;
+                  }
+                  return;
+                }else if(!(position.getYAxis()-i < 0) & gameBoard[position.getYAxis()-i][position.getXAxis()].getBoardSection().style.getPropertyValue("background") !== "lightgoldenrodyellow"){
+                  console.log("reached second");
+                }else if(!(position.getXAxis()+i > 7) & gameBoard[position.getYAxis()][position.getXAxis()+i].getBoardSection().style.getPropertyValue("background") !== "lightgoldenrodyellow"){
+                  console.log("reached third");
+                }else if(!(position.getXAxis()-i < 0) & gameBoard[position.getYAxis()][position.getXAxis()-i].getBoardSection().style.getPropertyValue("background") !== "lightgoldenrodyellow"){
+                  console.log("reached fourth");
+                }
+                break main;
+              }
+            }
             break;
           case "knight":
             break;
@@ -49,13 +76,18 @@ class gameFunctionaility{
             const moves = (position.getYAxis() === 1||position.getYAxis() === 6)?2:1;
             section.style.background="lightgoldenrodyellow";
             for(let i = 1; i <= moves; i++){
-              let pawnLeftSide = gameBoard[(player==="black"?position.getYAxis()+1:position.getYAxis()-1)][player==="black"?position.getXAxis()+1:position.getXAxis()-1];
-              let pawnRightSide = gameBoard[(player==="black"?position.getYAxis()+1:position.getYAxis()-1)][player==="black"?position.getXAxis()-1:position.getXAxis()+1];
-              if(pawnLeftSide.getBoardSection().hasChildNodes() & !(player==="black"?playerBlack.chessPieceInPosition(pawnLeftSide.getXAxis(),pawnLeftSide.getYAxis()):playerWhite.chessPieceInPosition(pawnLeftSide.getXAxis(),pawnLeftSide.getYAxis()))){
-                pawnLeftSide.getBoardSection().style.background="lightgoldenrodyellow";
+              //Pawn has no checks when it reaches promotion
+              if(!(position.getXAxis()-1 < 0)){
+                let pawnLeftSide = gameBoard[(player==="black"?position.getYAxis()+1:position.getYAxis()-1)][position.getXAxis()-1];
+                if(pawnLeftSide.getBoardSection().hasChildNodes() & !(player==="black"?playerBlack.chessPieceInPosition(pawnLeftSide.getXAxis(),pawnLeftSide.getYAxis()):playerWhite.chessPieceInPosition(pawnLeftSide.getXAxis(),pawnLeftSide.getYAxis()))){
+                  pawnLeftSide.getBoardSection().style.background="lightgoldenrodyellow";
+                }
               }
-              if(pawnRightSide.getBoardSection().hasChildNodes() & !(player==="black"?playerBlack.chessPieceInPosition(pawnRightSide.getXAxis(),pawnRightSide.getYAxis()):playerWhite.chessPieceInPosition(pawnRightSide.getXAxis(),pawnRightSide.getYAxis()))){
-                pawnRightSide.getBoardSection().style.background="lightgoldenrodyellow";
+              if(!(position.getXAxis()+1 > 7)){
+                let pawnRightSide = gameBoard[(player==="black"?position.getYAxis()+1:position.getYAxis()-1)][position.getXAxis()+1];
+                if(pawnRightSide.getBoardSection().hasChildNodes() & !(player==="black"?playerBlack.chessPieceInPosition(pawnRightSide.getXAxis(),pawnRightSide.getYAxis()):playerWhite.chessPieceInPosition(pawnRightSide.getXAxis(),pawnRightSide.getYAxis()))){
+                  pawnRightSide.getBoardSection().style.background="lightgoldenrodyellow";
+                }
               }
               if(hasUnitinFront(player,gameBoard[(player==="black"?position.getYAxis()+i:position.getYAxis()-i)][position.getXAxis()])){
                 break;
@@ -66,6 +98,7 @@ class gameFunctionaility{
                 gameBoard[position.getYAxis()-i][position.getXAxis()].getBoardSection().style.background="lightgoldenrodyellow";
               }
             }
+            that.previousPlayer=player;
             that.previousPosition=position;
             that.positionLocked=true;
         }
@@ -74,7 +107,6 @@ class gameFunctionaility{
           resetBackgroundColors();
           that.positionLocked=false;
         }else{
-          player==="black"?playerBlack.incrementTurn():playerWhite.incrementTurn()
           resetBackgroundColors();
           setNewUnitPosition(that.previousPosition,position);
           that.positionLocked=false;
@@ -167,8 +199,6 @@ class board{
     while(this.gameBoard.hasChildNodes()){
       this.gameBoard.removeChild(this.gameBoard.firstChild);
       this.gameBoardPositions = [];
-      playerBlack.resetTurn();
-      playerWhite.resetTurn();
     }
   }
 
@@ -243,15 +273,10 @@ class player{
   constructor(name){
     this.name = name;
     this.chessPieceArray = [];
-    this.turn = 0;
   }
 
   addChessPiece(chessPiece){
     this.chessPieceArray.push(chessPiece);
-  }
-
-  incrementTurn(){
-    this.turn++;
   }
 
   removeChessPiece(chessPiece){
@@ -288,16 +313,8 @@ class player{
     return this.name;
   }
 
-  getTurn(){
-    return this.turn;
-  }
-
   setName(newName){
     this.name = newName;
-  }
-
-  resetTurn(){
-    this.turn = 0;
   }
 }
 
