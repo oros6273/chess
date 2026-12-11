@@ -1,9 +1,95 @@
 function initialize(){
   gameBoard.fillBoard();
+  functionaility.addCondition();
 }
 
 function deinitialize(){
   gameBoard.emptyBoard();
+}
+
+class gameFunctionaility{
+  constructor(gameBoard){
+    this.gameBoard = gameBoard;
+  }
+
+  addCondition(){
+    const boardPositions = this.gameBoard.getGameBoardPositions();
+    for(let y = 0; y < 8; y++){
+      for(let x = 0; x < 8; x++){
+        if(boardPositions[y][x].getBoardSection().hasChildNodes()){
+          this.#functions(boardPositions[y][x]);
+        }
+      }
+    }
+  }
+
+  #functions(position){
+    const section = position.getBoardSection();
+    const unitType = section.firstChild.src.split("-")[1];
+    const player = section.firstChild.src.split("-")[2].split(".")[0];
+    const gameBoard = this.gameBoard.getGameBoardPositions();
+    let positionLocked = false;
+    let previousPosition = null;
+    section.addEventListener("click", function movement(){
+      if(!positionLocked){
+        switch(unitType){
+          case "rook":
+            break;
+          case "knight":
+            break;
+          case "bishop":
+            break;
+          case "queen":
+            break;
+          case "king":
+            break;
+          default:
+            const moves = (position.getYAxis() === 1||position.getYAxis() === 6)?2:1;
+            section.style.background="lightgoldenrodyellow";
+            for(let i = 1; i <= moves; i++){
+              if(hasUnitinFront(player,gameBoard)){
+                return;
+              }
+              if(player==="black"){
+                gameBoard[position.getYAxis()+i][position.getXAxis()].getBoardSection().style.background="lightgoldenrodyellow";
+              }else{
+                gameBoard[position.getYAxis()-i][position.getXAxis()].getBoardSection().style.background="lightgoldenrodyellow";
+              }
+            }
+            previousPosition=position;
+            positionLocked=true;
+        }
+      }else if(positionLocked & section.style.getPropertyValue("background") === "lightgoldenrodyellow"){
+        console.log("locked");
+        positionLocked=false;
+      }
+    });
+
+    function hasUnitinFront(player,gameBoard){
+      return player==="black"?(gameBoard[position.getYAxis()+1][position.getXAxis()].getBoardSection().hasChildNode):(gameBoard[position.getYAxis()-1][position.getXAxis()].getBoardSection().hasChildNode);
+    }
+
+    function resetBackgroundColors(previousPos,currentPos){
+      for(let y = 0; y < 8; y++){
+        let oddRow = (y+1) % 2 !== 0;
+        for(let x = 0; x < 8; x++){
+          if((x+1) % 2 === 0 & oddRow === true){
+            gameBoard[y][x].style.background="grey";
+          }else if((x+1) % 2 !== 0 & oddRow === false){
+            gameBoard[y][x].style.background="grey";
+          }else{
+            gameBoard[y][x].style.background="white";
+          }
+        }
+      }
+      previousPos.removeChild(previousPos.firstChild);
+      const currentChessPiece = playerBlack.
+      if(){
+        
+      }
+    }
+    
+  }
 }
 
 class board{
@@ -13,25 +99,30 @@ class board{
   }
 
   fillBoard(){
-    for(let y = 8; y >= 1; y--){
-      let evenRow = (y % 2 === 0)
-      for(let x = 1; x <= 8; x++){
+    for(let y = 0; y < 8; y++){
+      let oddRow = (y+1) % 2 !== 0;
+      this.gameBoardPositions[y] = [];
+      for(let x = 0; x < 8; x++){
         const boardSection = document.createElement("button");
-        const currentPosition = new position(String(y),this.#convertXAxis(x),boardSection);
-        this.gameBoardPositions.push(currentPosition);
+        const currentPosition = new position(x,y,boardSection);
+        this.gameBoardPositions[y][x] = currentPosition;
         this.gameBoard.append(boardSection);
-        if(x % 2 === 0 & evenRow){
+        if((x+1) % 2 === 0 & oddRow === true){
           boardSection.style.background="grey";
-        }else if(x % 2 !== 0 & !evenRow){
+        }else if((x+1) % 2 !== 0 & oddRow === false){
           boardSection.style.background="grey";
         }
-        
-        if(y === 8 || y === 1){
-          const chessUnit = new chessPiece(this.unitType(x,false),currentPosition);
-          this.setUnitImage(playerBlack,chessUnit,boardSection);
-        }else if(y === 7 || y === 2){
-          const chessUnit = new chessPiece(this.unitType(x,true),currentPosition);
-          this.setUnitImage(playerBlack,chessUnit,boardSection);
+
+        if(y === 0 || y === 7){
+          const chessUnit = new chessPiece(this.#unitType(x,false),currentPosition);
+          setUnitImage(y===0?playerBlack:playerWhite,chessUnit,boardSection);
+          const currentPlayer = y===0?playerBlack:playerWhite;
+          currentPlayer.addChessPiece(chessUnit);
+        }else if(y === 1 || y === 6){
+          const chessUnit = new chessPiece(this.#unitType(x,true),currentPosition);
+          setUnitImage(y===1?playerBlack:playerWhite,chessUnit,boardSection);
+          const currentPlayer = y===1?playerBlack:playerWhite;
+          currentPlayer.addChessPiece(chessUnit);
         }
       }
     }
@@ -43,35 +134,8 @@ class board{
     }
   }
 
-  #convertXAxis(xAxisCord){
-    let convertedCords = null;
-    switch(xAxisCord){
-      case 1:
-        convertedCords = "A";
-        break;
-      case 2:
-        convertedCords = "B";
-        break;
-      case 3:
-        convertedCords = "C";
-        break;
-      case 4:
-        convertedCords = "D";
-        break;
-      case 5:
-        convertedCords = "E";
-        break;
-      case 6:
-        convertedCords = "F";
-        break;
-      case 7:
-        convertedCords = "G";
-        break;
-      case 8:
-        convertedCords = "H";
-        break;
-    }
-    return convertedCords;
+  getGameBoardPositions(){
+    return this.gameBoardPositions;
   }
 
   #unitType(xPos,pawnRow){
@@ -79,37 +143,38 @@ class board{
       return "pawn";
     }
     switch(xPos){
-      case 1:
+      case 0:
         return "rook";
         break;
-      case 2:
+      case 1:
         return "knight";
         break;
-      case 3:
+      case 2:
         return "bishop";  
         break;
-      case 4:
+      case 3:
         return "queen";
         break;
-      case 5:
+      case 4:
         return "king";
         break;
-      case 6:
+      case 5:
         return "bishop";
         break;
-      case 7:
+      case 6:
         return "knight";
         break;
-      case 8:
+      case 7:
         return "rook";
         break;
     }
   }
+}
 
-  #setUnitImage(player,unit,boardSection){
+function setUnitImage(player,unit,boardSection){
     const unitImage = document.createElement("img");
     unitImage.src=`https://oros6273.github.io/chess/img/chess-${unit.getType()}-${player.getName()}.png`;
-  }
+    boardSection.append(unitImage);
 }
 
 class position{
@@ -143,7 +208,22 @@ class player{
   }
 
   addChessPiece(chessPiece){
-    this.chesPieces.push(chessPiece);
+    this.chessPieces.push(chessPiece);
+  }
+
+  getChessPieceByPosition(x,y){
+    for(let i in this.chessPieces){
+      const chessPosition = this.chessPieces[i].getPosition();
+      if(chessPosition.getXAxis() === x & chessPosition.getYAxis() === y){
+        return this.chessPieces[i];
+      }
+    }
+
+    return null;
+  }
+
+  getChessPieces(){
+    return this.chessPieces;
   }
 
   getName(){
@@ -165,6 +245,10 @@ class chessPiece{
     this.position = newPosition;
   }
 
+  getPosition(){
+    return this.position;
+  }
+
   getType(){
     return this.type;
   }
@@ -173,8 +257,9 @@ class chessPiece{
 const startButton = document.querySelector(".start-button");
 const resetButton = document.querySelector(".reset-button");
 const gameBoard = new board();
-const playerWhite = new Player("white");
-const playerBlack = new Player("black");
+const functionaility = new gameFunctionaility(gameBoard);
+const playerWhite = new player("white");
+const playerBlack = new player("black");
 
 startButton.addEventListener("click",initialize);
 resetButton.addEventListener("click",deinitialize);
