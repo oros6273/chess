@@ -261,25 +261,32 @@ class gameFunctionaility{
     function setNewUnitPosition(previousPos,currentPos){
       const currentSection = currentPos.getBoardSection();
       const previousSection = previousPos.getBoardSection();
-      const blackChessPiece = playerBlack.getChessPieceByPosition(previousPos.getXAxis(),previousPos.getYAxis());
-      const whiteChessPiece = playerWhite.getChessPieceByPosition(previousPos.getXAxis(),previousPos.getYAxis());
+      const previousBlackChessPiece = playerBlack.getChessPieceByPosition(previousPos.getXAxis(),previousPos.getYAxis());
+      const previousWhiteChessPiece = playerWhite.getChessPieceByPosition(previousPos.getXAxis(),previousPos.getYAxis());
+      const currentBlackChessPiece = playerBlack.getChessPieceByPosition(currentPos.getXAxis(),currentPos.getYAxis());
+      const currentWhiteChessPiece = playerWhite.getChessPieceByPosition(currentPos.getXAxis(),currentPos.getYAxis());
       previousSection.removeChild(previousSection.firstChild);
-      if(blackChessPiece !== null){
+      if(currentWhiteChessPiece !== null){
         if(currentSection.hasChildNodes()){
-          playerWhite.removeChessPiece(whiteChessPiece);
+          playerWhite.removeChessPiece(currentWhiteChessPiece);
           currentSection.removeChild(currentSection.firstChild);
         }
-        setUnitImage(playerBlack,blackChessPiece,currentSection);
-        blackChessPiece.setPosition(currentPos);
-      }else{
+      }else if(currentBlackChessPiece !== null){
         if(currentSection.hasChildNodes()){
-          playerBlack.removeChessPiece(blackChessPiece);
+          playerBlack.removeChessPiece(currentBlackChessPiece);
           currentSection.removeChild(currentSection.firstChild);
         }
-        setUnitImage(playerWhite,whiteChessPiece,currentSection);
-        whiteChessPiece.setPosition(currentPos);
       }
       
+      if(previousBlackChessPiece !== null){
+        setUnitImage(playerBlack,previousBlackChessPiece,currentSection);
+        previousBlackChessPiece.setPosition(currentPos);
+      }else if(previousWhiteChessPiece !== null){
+        setUnitImage(playerWhite,previousWhiteChessPiece,currentSection);
+        previousWhiteChessPiece.setPosition(currentPos);
+      }else{
+        console.log("uncaught setNewUnitPosition error/bug");
+      }
     }
     
   }
