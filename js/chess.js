@@ -114,6 +114,89 @@ class gameFunctionaility{
       }
     });
 
+    function unitMovement(currentPlayer,currentPosition,moveUp,spacesUp,moveDiagonallyUpRight,spacesDiagonallyUpRight,moveRight,spacesRight,moveDiagonallyDownRight,spacesDiagonallyDownRight,moveDown,spacesDown,moveDiagonallyDownLeft,spacesDiagonallyDownLeft,moveLeft,spacesLeft,moveDiagonallyUpLeft,spacesDiagonallyUpLeft){
+      currentPosition.getBoardSection().style.background="lightgoldenrodyellow";
+      main:
+      while(true){
+        for(let i=0;i<8;i++){
+          if(moveUp & (currentPosition.getYAxis()-i>0)?gameBoard[currentPosition.getYAxis()-i][currentPosition.getXAxis()].getBoardSection().style.getPropertyValue("background") !== "lightgoldenrodyellow":false){
+            console.log("working up condition");
+            let upSection = gameBoard[currentPosition.getYAxis()-i][currentPosition.getXAxis()].getBoardSection();
+            if(upSection.hasChildNodes()){
+              upSection.style.background="lightgoldenrodyellow";
+            }else if(i < spacesUp){
+              upSection.style.background="lightgoldenrodyellow";
+              continue;
+            }
+            continue main;
+          }else if(moveDiagonallyUpRight & ((currentPosition.getYAxis()-i>0)&(currentPosition.getXAxis()+i<8))?gameBoard[currentPosition.getYAxis()-i][currentPosition.getXAxis()+i].getBoardSection().style.getPropertyValue("background") !== "lightgoldenrodyellow":false){
+            console.log("working up diagonally right condition");
+            let diagonallyUpRightSection = gameBoard[currentPosition.getYAxis()-i][currentPosition.getXAxis()+i].getBoardSection();
+            if(diagonallyUpRightSection.hasChildNodes()){
+              diagonallyUpRightSection.style.background="lightgoldenrodyellow";
+            }else if(i < spacesDiagonallyUpRight){
+              diagonallyUpRightSection.style.background="lightgoldenrodyellow";
+              continue;
+            }
+            continue main;
+          }else if(moveRight & (currentPosition.getXAxis()+i<8)?gameBoard[currentPosition.getYAxis()][currentPosition.getXAxis()+i].getBoardSection().style.getPropertyValue("background") !== "lightgoldenrodyellow":false){
+            console.log("working right condition");
+            let rightSection = gameBoard[currentPosition.getYAxis()][currentPosition.getXAxis()+i].getBoardSection();
+            if(rightSection.hasChildNodes()){
+              rightSection.style.background="lightgoldenrodyellow";
+            }else if(i < spacesRight){
+              rightSection.style.background="lightgoldenrodyellow";
+              continue;
+            }
+            continue main;
+          }else if(moveDiagonallyDownRight & ((currentPosition.getYAxis()+i<8)&(currentPosition.getXAxis()+i<8))?gameBoard[currentPosition.getYAxis()+i][currentPosition.getXAxis()+i].getBoardSection().style.getPropertyValue("background") !== "lightgoldenrodyellow":false){
+            console.log("working down digonally right condition");
+            let diagonallyDownRightSection = gameBoard[currentPosition.getYAxis()+i][currentPosition.getXAxis()+i].getBoardSection();
+            if(diagonallyDownRightSection.hasChildNodes()){
+              diagonallyDownRightSection.style.background="lightgoldenrodyellow";
+            }else if(i < spacesDiagonallyDownRight){
+              diagonallyDownRightSection.style.background="lightgoldenrodyellow";
+              continue;
+            }
+            continue main;
+          }else if(moveDown & (currentPosition.getYAxis()+i<8)?gameBoard[currentPosition.getYAxis()+i][currentPosition.getXAxis()].getBoardSection().style.getPropertyValue("background") !== "lightgoldenrodyellow":false){
+            console.log("working bottom condition");
+            
+            if(i < spacesDown){
+              gameBoard[currentPosition.getYAxis()+i][currentPosition.getXAxis()].getBoardSection().style.background="lightgoldenrodyellow";
+              continue;
+            }
+            continue main;
+          }else if(moveDiagonallyDownLeft & ((currentPosition.getYAxis()+i<8)&(currentPosition.getXAxis()-i>0))?gameBoard[currentPosition.getYAxis()+i][currentPosition.getXAxis()-i].getBoardSection().style.getPropertyValue("background") !== "lightgoldenrodyellow":false){
+            console.log("working down diagonally left condition");
+            if(i < spacesDiagonallyDownLeft){
+              gameBoard[currentPosition.getYAxis()+i][currentPosition.getXAxis()-i].getBoardSection().style.background="lightgoldenrodyellow";
+              continue;
+            }else{
+              continue main;
+            }
+          }else if(moveLeft & (currentPosition.getXAxis()-i>0)?gameBoard[currentPosition.getYAxis()][currentPosition.getXAxis()-1].getBoardSection().style.getPropertyValue("background") !== "lightgoldenrodyellow":false){
+            console.log("working left condition");
+            if(i < spacesLeft){
+              gameBoard[currentPosition.getYAxis()][currentPosition.getXAxis()-1].getBoardSection().style.background="lightgoldenrodyellow";
+              continue;
+            }else{
+              continue main;
+            }
+          }else if(moveDiagonallyUpLeft & ((currentPosition.getYAxis()-i>0)&(currentPosition.getXAxis()-i>0))?gameBoard[currentPosition.getYAxis()-i][currentPosition.getXAxis()-i].getBoardSection().style.getPropertyValue("background") !== "lightgoldenrodyellow":false){
+            console.log("working up diagonally left condition");
+            if(i < spacesDiagonallyUpLeft){
+              gameBoard[currentPosition.getYAxis()-i][currentPosition.getXAxis()-i].getBoardSection().style.background="lightgoldenrodyellow";
+              continue;
+            }else{
+              continue main;
+            }
+          }
+          break main;
+        }
+      }
+    }
+
     function hasUnitinFront(player,position){
       return player==="black"?(gameBoard[position.getYAxis()][position.getXAxis()].getBoardSection().hasChildNodes()):(gameBoard[position.getYAxis()][position.getXAxis()].getBoardSection().hasChildNodes());
     }
