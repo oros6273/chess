@@ -576,8 +576,3 @@ let functionaility = new gameFunctionaility(gameBoard);
 
 startButton.addEventListener("click",initialize);
 resetButton.addEventListener("click",deinitialize);
-let gameBoard = new board();
-let functionaility = new gameFunctionaility(gameBoard);
-
-startButton.addEventListener("click",initialize);
-resetButton.addEventListener("click",deinitialize);
