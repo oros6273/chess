@@ -342,6 +342,34 @@ class gameFunctionaility{
       }
     }
 
+    function playerChessPieceCoverage(specifiedPlayer){
+      let pieceArray = specifiedPlayer==="black"?playerBlack.getChessPieceArray():playerWhite.getChessPieceArray();
+      for(let u in pieceArray){
+        let pieceArrayPosition = pieceArray[u].getPosition();
+        let pieceArrayUnitType = pieceArray[u].getType();
+        switch(pieceArrayUnitType){
+          case "rook":
+            unitMovement(specifiedPlayer,pieceArrayPosition,false,false,true,7,false,0,true,7,false,0,true,7,false,0,true,7,false,0);
+            break;
+          case "knight":
+            unitMovement(specifiedPlayer,pieceArrayPosition,false,true,false,0,false,0,false,0,false,0,false,0,false,0,false,0,false,0);
+            break;
+          case "bishop":
+            unitMovement(specifiedPlayer,pieceArrayPosition,false,false,false,0,true,7,false,0,true,7,false,0,true,7,false,0,true,7);
+            break;
+          case "queen":
+            unitMovement(specifiedPlayer,pieceArrayPosition,false,false,true,7,true,7,true,7,true,7,true,7,true,7,true,7,true,7);
+            break;
+          case "king":
+            unitMovement(specifiedPlayer,pieceArrayPosition,false,false,true,1,true,1,true,1,true,1,true,1,true,1,true,1,true,1);
+            break;
+          default:
+            const spacesFoward = (pieceArrayPosition.getYAxis() === 1||pieceArrayPosition.getYAxis() === 6)?2:1;
+            unitMovement(specifiedPlayer,pieceArrayPosition,true,false,(specifiedPlayer==="black")?false:true,(specifiedPlayer==="black")?0:spacesFoward,(specifiedPlayer==="black")?false:true,(specifiedPlayer==="black")?0:1,false,0,(specifiedPlayer==="black")?true:false,(specifiedPlayer==="black")?1:0,(specifiedPlayer==="black")?true:false,(specifiedPlayer==="black")?spacesFoward:0,(specifiedPlayer==="black")?true:false,(specifiedPlayer==="black")?1:0,false,0,(specifiedPlayer==="black")?false:true,(specifiedPlayer==="black")?0:1);
+        }
+      }
+    }
+
     function canEnPassant(currentPosition){
       for(let i in that.enPassant){
         if(that.enPassant[i].getXAxis() === currentPosition.getXAxis() & that.enPassant[i].getYAxis() === currentPosition.getYAxis()){
@@ -400,7 +428,7 @@ class gameFunctionaility{
         console.log("uncaught setNewUnitPosition error/bug");
       }
 
-      if(isEnPassant & canEnPassant(previousPos)){
+      if(isEnPassant & canEnPassant(previousPos) & previousPos.getXAxis() !== currentPos.getXAxis()){
         let toBeTakenChessPiecePosition = null;
         if(that.currentPlayer === "black"){
           toBeTakenChessPiecePosition = gameBoard[currentPos.getYAxis()-1][currentPos.getXAxis()];
