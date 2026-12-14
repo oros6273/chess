@@ -76,10 +76,14 @@ class gameFunctionaility{
           resetBackgroundColors();
           that.positionLocked=false;
         }else{
-          that.enPassant = []
           that.previousPlayer=that.currentPlayer;
           resetBackgroundColors();
-          setNewUnitPosition(that.previousPosition,position);
+          if(that.enPassant.length !== 0){  
+            setNewUnitPosition(that.previousPosition,position,true);
+          }else{
+            setNewUnitPosition(that.previousPosition,position,false);
+          }
+          that.enPassant = []
           that.positionLocked=false;
           if(that.previousPosition.getYAxis() === 1 & position.getYAxis() === 3){
             if(playerBlack.getChessPieceByPosition(position.getXAxis(),position.getYAxis()).getType() === "pawn"){
@@ -99,9 +103,6 @@ class gameFunctionaility{
                 playerBlack.chessPieceInPosition(position.getXAxis()-1,position.getYAxis())?that.enPassant.push(gameBoard[position.getYAxis()][position.getXAxis()-1]):false;
               }
             }
-          }
-          for(let i in that.enPassant){
-            console.log(`can en passant:${that.enPassant[i].getXAxis()},${that.enPassant[i].getYAxis()}`)
           }
         }
       }
@@ -159,14 +160,6 @@ class gameFunctionaility{
           /*console.log(`${currentPosition.getXAxis()},${currentPosition.getYAxis()}\ncurrentIteration:${i}\nmoveUp:${moveUp}\nmoveDiagonallyUpright:${moveDiagonallyUpRight}\nmoveRight:${moveRight}\nmoveDiagonallyDownRight:${moveDiagonallyDownRight}\nmoveDown:${moveDown}\nmoveDiagonallyDownLeft:${moveDiagonallyDownLeft}\nmoveLeft:${moveLeft}\nmovediagonallyUpLeft:${moveDiagonallyUpLeft}\n`)*/
           if(moveUp){
             if(currentPosition.getYAxis()-i>=0){
-              /*if(isPawn & i === 2){
-                if((currentPlayer==="white" &  playerBlack.chessPieceInPosition(currentPosition.getXAxis()-1,currentPosition.getYAxis()-2))){
-                  that.enPassant.push(gameBoard[currentPosition.getYAxis()-2][currentPosition.getXAxis()-1])
-                }
-                if((currentPlayer==="white" & playerBlack.chessPieceInPosition(currentPosition.getXAxis()+1,currentPosition.getYAxis()-2))){
-                  that.enPassant.push(gameBoard[currentPosition.getYAxis()-2][currentPosition.getXAxis()+1])
-                }
-              }*/
               let upPosition = gameBoard[currentPosition.getYAxis()-i][currentPosition.getXAxis()];
               if(gameBoard[currentPosition.getYAxis()-i][currentPosition.getXAxis()].getBoardSection().style.getPropertyValue("background") !== "lightgoldenrodyellow" & !(currentPlayer==="black"?playerBlack.chessPieceInPosition(upPosition.getXAxis(),upPosition.getYAxis()):playerWhite.chessPieceInPosition(upPosition.getXAxis(),upPosition.getYAxis()))){
                 let upSection = upPosition.getBoardSection();
@@ -209,10 +202,16 @@ class gameFunctionaility{
               if(gameBoard[currentPosition.getYAxis()-i]  [currentPosition.getXAxis()+i].getBoardSection().style.getPropertyValue("background") !== "lightgoldenrodyellow" & !(currentPlayer==="black"?playerBlack.chessPieceInPosition(diagonallyUpRightPosition.getXAxis(),diagonallyUpRightPosition.getYAxis()):playerWhite.chessPieceInPosition(diagonallyUpRightPosition.getXAxis(),diagonallyUpRightPosition.getYAxis()))){
                 let diagonallyUpRightSection = diagonallyUpRightPosition.getBoardSection();
                 if(isPawn & !diagonallyUpRightSection.hasChildNodes()){
-                  if(!canEnPassant(currentPosition)){    
-                    moveDiagonallyUpLeft = false;
-                    continue main;
+                  if(that.enPassant.length !== 0){
+                    let toBeTaken = gameBoard[diagonallyUpRightPosition.getYAxis()+1][diagonallyUpRightPosition.getXAxis()];
+                    if(canEnPassant(currentPosition) & playerBlack.chessPieceInPosition(toBeTaken.getXAxis(),toBeTaken.getYAxis())){
+                      diagonallyUpRightSection.style.background="lightgoldenrodyellow";
+                      moveDiagonallyUpRight = false;
+                      continue main;
+                    }
                   }
+                  moveDiagonallyUpRight = false;
+                  continue main;
                 }
                 if(diagonallyUpRightSection.hasChildNodes()){
                   diagonallyUpRightSection.style.background="lightgoldenrodyellow";
@@ -245,10 +244,16 @@ class gameFunctionaility{
               if(gameBoard[currentPosition.getYAxis()+i][currentPosition.getXAxis()+i].getBoardSection().style.getPropertyValue("background") !== "lightgoldenrodyellow" & !(currentPlayer==="black"?playerBlack.chessPieceInPosition(diagonallyDownRightPosition.getXAxis(),diagonallyDownRightPosition.getYAxis()):playerWhite.chessPieceInPosition(diagonallyDownRightPosition.getXAxis(),diagonallyDownRightPosition.getYAxis()))){
                 let diagonallyDownRightSection = diagonallyDownRightPosition.getBoardSection();
                 if(isPawn & !diagonallyDownRightSection.hasChildNodes()){
-                  if(!canEnPassant(currentPosition)){    
-                    moveDiagonallyUpLeft = false;
-                    continue main;
+                  if(that.enPassant.length !== 0){
+                    let toBeTaken = gameBoard[diagonallyDownRightPosition.getYAxis()-1][diagonallyDownRightPosition.getXAxis()];
+                    if(canEnPassant(currentPosition) & playerWhite.chessPieceInPosition(toBeTaken.getXAxis(),toBeTaken.getYAxis())){
+                      diagonallyDownRightSection.style.background="lightgoldenrodyellow";
+                      moveDiagonallyDownRight = false;
+                      continue main;
+                    }
                   }
+                  moveDiagonallyDownRight = false;
+                  continue main;
                 }
                 if(diagonallyDownRightSection.hasChildNodes()){
                   diagonallyDownRightSection.style.background="lightgoldenrodyellow";
@@ -266,10 +271,16 @@ class gameFunctionaility{
               if(!(currentPlayer==="black"?playerBlack.chessPieceInPosition(diagonallyDownLeftPosition.getXAxis(),diagonallyDownLeftPosition.getYAxis()):playerWhite.chessPieceInPosition(diagonallyDownLeftPosition.getXAxis(),diagonallyDownLeftPosition.getYAxis()))){
                 let diagonallyDownLeftSection = diagonallyDownLeftPosition.getBoardSection();
                 if(isPawn & !diagonallyDownLeftSection.hasChildNodes()){
-                  if(!canEnPassant(currentPosition)){    
-                    moveDiagonallyUpLeft = false;
-                    continue main;
+                  if(that.enPassant.length !== 0){
+                    let toBeTaken = gameBoard[diagonallyDownLeftPosition.getYAxis()-1][diagonallyDownLeftPosition.getXAxis()];
+                    if(canEnPassant(currentPosition) & playerWhite.chessPieceInPosition(toBeTaken.getXAxis(),toBeTaken.getYAxis())){
+                      diagonallyDownLeftSection.style.background="lightgoldenrodyellow";
+                      moveDiagonallyDownLeft = false;
+                      continue main;
+                    }
                   }
+                  moveDiagonallyDownLeft = false;
+                  continue main;
                 }
                 if(diagonallyDownLeftSection.hasChildNodes()){
                   diagonallyDownLeftSection.style.background="lightgoldenrodyellow";
@@ -302,10 +313,16 @@ class gameFunctionaility{
               if(gameBoard[currentPosition.getYAxis()-i][currentPosition.getXAxis()-i].getBoardSection().style.getPropertyValue("background") !== "lightgoldenrodyellow" & !(currentPlayer==="black"?playerBlack.chessPieceInPosition(diagonallyUpLeftPosition.getXAxis(),diagonallyUpLeftPosition.getYAxis()):playerWhite.chessPieceInPosition(diagonallyUpLeftPosition.getXAxis(),diagonallyUpLeftPosition.getYAxis()))){
                 let diagonallyUpLeftSection = diagonallyUpLeftPosition.getBoardSection();
                 if(isPawn & !diagonallyUpLeftSection.hasChildNodes()){
-                  if(!canEnPassant(currentPosition)){    
-                    moveDiagonallyUpLeft = false;
-                    continue main;
+                  if(that.enPassant.length !== 0){
+                    let toBeTaken = gameBoard[diagonallyUpLeftPosition.getYAxis()+1][diagonallyUpLeftPosition.getXAxis()];
+                    if(canEnPassant(currentPosition) & playerBlack.chessPieceInPosition(toBeTaken.getXAxis(),toBeTaken.getYAxis())){
+                      diagonallyUpLeftSection.style.background="lightgoldenrodyellow";
+                      moveDiagonallyUpLeft = false;
+                      continue main;
+                    }
                   }
+                  moveDiagonallyUpLeft = false;
+                  continue main;
                 }
                 if(diagonallyUpLeftSection.hasChildNodes()){
                   diagonallyUpLeftSection.style.background="lightgoldenrodyellow";
@@ -351,7 +368,7 @@ class gameFunctionaility{
       }
     }
 
-    function setNewUnitPosition(previousPos,currentPos){
+    function setNewUnitPosition(previousPos,currentPos,isEnPassant){
       const currentSection = currentPos.getBoardSection();
       const previousSection = previousPos.getBoardSection();
       const previousBlackChessPiece = playerBlack.getChessPieceByPosition(previousPos.getXAxis(),previousPos.getYAxis());
@@ -379,6 +396,18 @@ class gameFunctionaility{
         previousWhiteChessPiece.setPosition(currentPos);
       }else{
         console.log("uncaught setNewUnitPosition error/bug");
+      }
+
+      if(isEnPassant & canEnPassant(previousPos)){
+        let toBeTakenChessPiecePosition = null;
+        if(that.currentPlayer === "black"){
+          toBeTakenChessPiecePosition = gameBoard[currentPos.getYAxis()-1][currentPos.getXAxis()];
+          playerWhite.removeChessPiece(playerWhite.getChessPieceByPosition(toBeTakenChessPiecePosition.getXAxis(),toBeTakenChessPiecePosition.getYAxis()));
+        }else{
+          toBeTakenChessPiecePosition = gameBoard[currentPos.getYAxis()+1][currentPos.getXAxis()];
+          playerBlack.removeChessPiece(playerBlack.getChessPieceByPosition(toBeTakenChessPiecePosition.getXAxis(),toBeTakenChessPiecePosition.getYAxis()));
+        }
+        toBeTakenChessPiecePosition.getBoardSection().removeChild(toBeTakenChessPiecePosition.getBoardSection().firstChild);
       }
     }
     
