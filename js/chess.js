@@ -17,6 +17,7 @@ class gameFunctionaility{
     this.gameBoard = gameBoard;
     this.positionLocked = false;
     this.previousPosition = null;
+    this.previousUnitPosition = null;
     this.previousPlayer = null;
     this.currentPlayer = null;
     this.enPassant = [];
@@ -76,6 +77,7 @@ class gameFunctionaility{
           resetBackgroundColors();
           that.positionLocked=false;
         }else{
+          that.previousUnitPosition=position;
           that.previousPlayer=that.currentPlayer;
           resetBackgroundColors();
           if(that.enPassant.length !== 0){  
@@ -204,7 +206,7 @@ class gameFunctionaility{
                 if(isPawn & !diagonallyUpRightSection.hasChildNodes()){
                   if(that.enPassant.length !== 0){
                     let toBeTaken = gameBoard[diagonallyUpRightPosition.getYAxis()+1][diagonallyUpRightPosition.getXAxis()];
-                    if(canEnPassant(currentPosition) & playerBlack.chessPieceInPosition(toBeTaken.getXAxis(),toBeTaken.getYAxis())){
+                    if(canEnPassant(currentPosition) & playerBlack.chessPieceInPosition(toBeTaken.getXAxis(),toBeTaken.getYAxis()) & (toBeTaken.getXAxis() === that.previousUnitPosition.getXAxis() & toBeTaken.getYAxis() === that.previousUnitPosition.getYAxis())){
                       diagonallyUpRightSection.style.background="lightgoldenrodyellow";
                       moveDiagonallyUpRight = false;
                       continue main;
@@ -246,7 +248,7 @@ class gameFunctionaility{
                 if(isPawn & !diagonallyDownRightSection.hasChildNodes()){
                   if(that.enPassant.length !== 0){
                     let toBeTaken = gameBoard[diagonallyDownRightPosition.getYAxis()-1][diagonallyDownRightPosition.getXAxis()];
-                    if(canEnPassant(currentPosition) & playerWhite.chessPieceInPosition(toBeTaken.getXAxis(),toBeTaken.getYAxis())){
+                    if(canEnPassant(currentPosition) & playerWhite.chessPieceInPosition(toBeTaken.getXAxis(),toBeTaken.getYAxis()) & (toBeTaken.getXAxis() === that.previousUnitPosition.getXAxis() & toBeTaken.getYAxis() === that.previousUnitPosition.getYAxis())){
                       diagonallyDownRightSection.style.background="lightgoldenrodyellow";
                       moveDiagonallyDownRight = false;
                       continue main;
@@ -273,7 +275,7 @@ class gameFunctionaility{
                 if(isPawn & !diagonallyDownLeftSection.hasChildNodes()){
                   if(that.enPassant.length !== 0){
                     let toBeTaken = gameBoard[diagonallyDownLeftPosition.getYAxis()-1][diagonallyDownLeftPosition.getXAxis()];
-                    if(canEnPassant(currentPosition) & playerWhite.chessPieceInPosition(toBeTaken.getXAxis(),toBeTaken.getYAxis())){
+                    if(canEnPassant(currentPosition) & playerWhite.chessPieceInPosition(toBeTaken.getXAxis(),toBeTaken.getYAxis()) & (toBeTaken.getXAxis() === that.previousUnitPosition.getXAxis() & toBeTaken.getYAxis() === that.previousUnitPosition.getYAxis())){
                       diagonallyDownLeftSection.style.background="lightgoldenrodyellow";
                       moveDiagonallyDownLeft = false;
                       continue main;
@@ -315,7 +317,7 @@ class gameFunctionaility{
                 if(isPawn & !diagonallyUpLeftSection.hasChildNodes()){
                   if(that.enPassant.length !== 0){
                     let toBeTaken = gameBoard[diagonallyUpLeftPosition.getYAxis()+1][diagonallyUpLeftPosition.getXAxis()];
-                    if(canEnPassant(currentPosition) & playerBlack.chessPieceInPosition(toBeTaken.getXAxis(),toBeTaken.getYAxis())){
+                    if(canEnPassant(currentPosition) & playerBlack.chessPieceInPosition(toBeTaken.getXAxis(),toBeTaken.getYAxis()) & (toBeTaken.getXAxis() === that.previousUnitPosition.getXAxis() & toBeTaken.getYAxis() === that.previousUnitPosition.getYAxis())){
                       diagonallyUpLeftSection.style.background="lightgoldenrodyellow";
                       moveDiagonallyUpLeft = false;
                       continue main;
